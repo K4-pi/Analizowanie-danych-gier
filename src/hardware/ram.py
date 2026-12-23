@@ -1,16 +1,18 @@
 import re
 
-# Score = amount of RAM in MB
 UNIT_SCORES = {"KB": 1 / 1024, "MB": 1, "GB": 1024, "TB": 1024 * 1024}
+
+MAX_SCORE = 128 * 1024
 
 
 def ram_score(value, sufix):
     if sufix not in UNIT_SCORES:
         return None
-    return round(int(value) * UNIT_SCORES[sufix])
+    score = round(int(value) * UNIT_SCORES[sufix])
+    return score if score <= MAX_SCORE else None
 
 
-def get_ram(arg):
+def parse_ram(arg):
     if arg is None:
         return
 
@@ -24,5 +26,14 @@ def get_ram(arg):
 
     if not value.isdigit() or len(sufix) != 2: return
     
+    return value, sufix
+
+
+def get_ram(arg):
+    parsed = parse_ram(arg)
+    if parsed is None:
+        return
+
+    value, sufix = parsed
     print(f"memory: {value} {sufix}")
     print(f"Score = {ram_score(value, sufix)}")
